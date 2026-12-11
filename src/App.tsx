@@ -38,6 +38,12 @@ export default function App() {
     setStatus(`Moved ${nameOf(id)} to stop ${next.indexOf(id) + 1} of ${next.length}.`);
   };
 
+  // Repeating a message must be announced again, but the live region only speaks when its text
+  // changes, so a repeat toggles an invisible zero-width space.
+  const handleAnnounce = (message: string) => {
+    setStatus((previous) => (previous === message ? `${message}\u200B` : message));
+  };
+
   const handleReset = () => {
     setTrip([]);
     setStatus('Trip reset. All stops removed.');
@@ -51,7 +57,14 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+          onAnnounce={handleAnnounce}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>
