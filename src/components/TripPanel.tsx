@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
@@ -10,6 +11,7 @@ interface TripPanelProps {
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
+  onCopyPostcard: (text: string) => void;
 }
 
 /** Which control should receive focus after the next render. */
@@ -19,8 +21,12 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onRemove, onMove, onReset, onCopyPostcard }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  // Deliberately not saved: the postcard starts closed on every visit.
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  // An emptied trip closes the postcard, so it doesn't reopen when a stop is added again.
+  if (postcardOpen && trip.length === 0) setPostcardOpen(false);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -146,6 +152,21 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
             );
           })}
         </ol>
+      )}
+
+      {trip.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="button button--primary button--postcard"
+            aria-expanded={postcardOpen}
+            aria-controls={postcardOpen ? 'postcard' : undefined}
+            onClick={() => setPostcardOpen(!postcardOpen)}
+          >
+            Write my postcard
+          </button>
+          {postcardOpen && <Postcard id="postcard" trip={trip} onCopy={onCopyPostcard} />}
+        </>
       )}
 
       {trip.length > 0 &&

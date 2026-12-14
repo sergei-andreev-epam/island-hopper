@@ -76,6 +76,7 @@ Then open <http://localhost:5173>.
 - 🔢 Shows how many stops there are.
 - 🗺️ Shows a map of Cyprus, with your stops numbered in trip order and joined by a dashed route.
 - 🔄 Resets the trip after asking you to confirm.
+- 💌 Writes a postcard from your trip, ready to copy and send to friends.
 - 💾 Saves the trip in your browser, so it survives a reload.
 
 It works with a keyboard and on a phone-sized screen. There's no backend and nothing is fetched from the internet.

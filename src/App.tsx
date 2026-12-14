@@ -20,6 +20,20 @@ export default function App() {
     saveTrip(trip);
   }, [trip]);
 
+  const handleCopyPostcard = async (text: string) => {
+    // Empty the live region first, so a repeated message is announced again.
+    setStatus('');
+    let message = 'Postcard copied.';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      message = "Couldn't copy. Select the text and copy it yourself.";
+    }
+    // Screen readers can miss a region that is emptied and refilled at once.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    setStatus(message);
+  };
+
   const handleAdd = (id: string) => {
     if (trip.includes(id)) return;
     setTrip(addStop(trip, id));
@@ -51,7 +65,14 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+          onCopyPostcard={handleCopyPostcard}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>
